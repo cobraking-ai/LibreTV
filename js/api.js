@@ -151,18 +151,24 @@ async function handleApiRequest(url) {
                 if (videoDetail.vod_play_url) {
                     // 分割不同播放源
                     const playSources = videoDetail.vod_play_url.split('$$$');
-                    
-                    // 提取第一个播放源的集数（通常为主要源）
-                    if (playSources.length > 0) {
-                        const mainSource = playSources[0];
-                        const episodeList = mainSource.split('#');
-                        
+
+                    // 遍历所有播放源，优先采用包含直链 m3u8 的源
+                    // （部分源第一条是已失效的 share 解析页，需跳过）
+                    for (const source of playSources) {
+                        const episodeList = source.split('#');
+
                         // 从每个集数中提取URL
-                        episodes = episodeList.map(ep => {
+                        const candidateEpisodes = episodeList.map(ep => {
                             const parts = ep.split('$');
-                            // 返回URL部分(通常是第二部分，如果有的话)
-                            return parts.length > 1 ? parts[1] : '';
+                            // 返回URL部分(通常是最后一部分)
+                            return parts.length > 1 ? parts[parts.length - 1] : '';
                         }).filter(url => url && (url.startsWith('http://') || url.startsWith('https://')));
+
+                        // 该播放源中存在直链 m3u8 才采用，否则尝试下一个源
+                        if (candidateEpisodes.some(url => url.includes('.m3u8'))) {
+                            episodes = candidateEpisodes;
+                            break;
+                        }
                     }
                 }
                 
