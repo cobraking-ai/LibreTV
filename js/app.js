@@ -1145,7 +1145,7 @@ function toggleEpisodeOrder(sourceCode, vodId) {
         toggleBtn.querySelector('span').textContent = episodesReversed ? '正序排列' : '倒序排列';
         const arrowIcon = toggleBtn.querySelector('svg');
         if (arrowIcon) {
-            arrowIcon.style.transform = episodesReversed ? 'rotate-180deg' : 'rotate(0deg)';
+            arrowIcon.style.transform = episodesReversed ? 'rotate(180deg)' : 'rotate(0deg)';
         }
     }
 }
