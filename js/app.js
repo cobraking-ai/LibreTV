@@ -656,13 +656,26 @@ async function search() {
             }
         });
 
-        // 对搜索结果进行排序：按名称优先，名称相同时按接口源排序
+        // 对搜索结果进行排序：完全同名片名优先，其次前缀/包含匹配，最后按名称拼音排序
+        // 解决资源站模糊搜索返回大量凑数结果、把正剧埋到后面的问题
+        const normalizeName = (name) => (name || '').toLowerCase().replace(/[\s《》「」『』""''·.,，。:：!！?？\-—_()（）\[\]【】]/g, '');
+        const normQuery = normalizeName(query);
+        const matchScore = (item) => {
+            const name = normalizeName(item.vod_name);
+            if (!name || !normQuery) return 3;
+            if (name === normQuery) return 0;                             // 完全同名，排最前
+            if (name.startsWith(normQuery) || normQuery.startsWith(name)) return 1; // 前缀匹配（如"大奉打更人 第一季"）
+            if (name.includes(normQuery)) return 2;                       // 片名中包含关键词
+            return 3;                                                     // 模糊匹配（凑数结果）
+        };
         allResults.sort((a, b) => {
-            // 首先按照视频名称排序
+            // 首先按匹配度排序：完全同名 > 前缀匹配 > 包含 > 模糊
+            const scoreDiff = matchScore(a) - matchScore(b);
+            if (scoreDiff !== 0) return scoreDiff;
+            // 匹配度相同，按视频名称排序
             const nameCompare = (a.vod_name || '').localeCompare(b.vod_name || '');
             if (nameCompare !== 0) return nameCompare;
-            
-            // 如果名称相同，则按照来源排序
+            // 名称相同，按来源排序
             return (a.source_name || '').localeCompare(b.source_name || '');
         });
 
