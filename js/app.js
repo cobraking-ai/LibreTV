@@ -1,5 +1,5 @@
 // 全局变量
-let selectedAPIs = JSON.parse(localStorage.getItem('selectedAPIs') || '["tyyszy","dyttzy", "bfzy", "ruyi"]'); // 默认选中资源
+let selectedAPIs = JSON.parse(localStorage.getItem('selectedAPIs') || '["qiqi", "feifan", "ruyi", "bdzy"]'); // 默认选中资源
 let customAPIs = JSON.parse(localStorage.getItem('customAPIs') || '[]'); // 存储自定义API列表
 
 // 添加当前播放的集数索引
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 设置默认API选择（如果是第一次加载）
     if (!localStorage.getItem('hasInitializedDefaults')) {
         // 默认选中资源
-        selectedAPIs = ["tyyszy", "bfzy", "dyttzy", "ruyi"];
+        selectedAPIs = ["qiqi", "feifan", "ruyi", "bdzy"];
         localStorage.setItem('selectedAPIs', JSON.stringify(selectedAPIs));
 
         // 默认选中过滤开关
@@ -646,8 +646,8 @@ async function search() {
             searchByAPIAndKeyWord(apiId, query)
         );
 
-        // 等待所有搜索请求完成
-        const resultsArray = await Promise.all(searchPromises);
+        // 等待所有搜索请求完成（单个源失败不影响其他源）
+        const resultsArray = (await Promise.allSettled(searchPromises)).map(r => r.status === "fulfilled" ? r.value : []);
 
         // 合并所有结果
         resultsArray.forEach(results => {
@@ -1145,7 +1145,7 @@ function toggleEpisodeOrder(sourceCode, vodId) {
         toggleBtn.querySelector('span').textContent = episodesReversed ? '正序排列' : '倒序排列';
         const arrowIcon = toggleBtn.querySelector('svg');
         if (arrowIcon) {
-            arrowIcon.style.transform = episodesReversed ? 'rotate(180deg)' : 'rotate(0deg)';
+            arrowIcon.style.transform = episodesReversed ? 'rotate-180deg' : 'rotate(0deg)';
         }
     }
 }
